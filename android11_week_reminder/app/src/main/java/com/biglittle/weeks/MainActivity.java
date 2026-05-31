@@ -29,17 +29,18 @@ public class MainActivity extends Activity {
     private TextView currentWeekText;
     private TextView nextWeekText;
     private TextView reminderStatusText;
-    private TextView smallWeekAlarmStatusText;
     private TextView keepAliveMonitorStatusText;
+    private TextView customAlarmStatusText;
+    private TextView foregroundKeepAliveStatusText;
     private Button baseDateButton;
     private Button reminderTimeButton;
-    private Button smallWeekAlarmTimeButton;
     private Button keepAliveIntervalButton;
     private Button keepAliveMonitorButton;
+    private Button alarmSettingsButton;
     private RadioButton bigRadio;
     private RadioButton littleRadio;
     private Switch reminderSwitch;
-    private Switch smallWeekAlarmSwitch;
+    private Switch foregroundKeepAliveSwitch;
     private boolean refreshing;
 
     @Override
@@ -49,8 +50,19 @@ public class MainActivity extends Activity {
 
         bindViews();
         ReminderManager.createChannel(this);
+        ReminderManager.cancelSmallWeekAlarm(this);
+        ForegroundKeepAliveService.startIfEnabled(this);
+        HolidayCalendarStore.refreshCurrentAndNextYearAsync(this);
         setupEvents();
         refresh();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (customAlarmStatusText != null) {
+            refresh();
+        }
     }
 
     private void bindViews() {
@@ -58,17 +70,18 @@ public class MainActivity extends Activity {
         currentWeekText = findViewById(R.id.currentWeekText);
         nextWeekText = findViewById(R.id.nextWeekText);
         reminderStatusText = findViewById(R.id.reminderStatusText);
-        smallWeekAlarmStatusText = findViewById(R.id.smallWeekAlarmStatusText);
         keepAliveMonitorStatusText = findViewById(R.id.keepAliveMonitorStatusText);
+        customAlarmStatusText = findViewById(R.id.customAlarmStatusText);
+        foregroundKeepAliveStatusText = findViewById(R.id.foregroundKeepAliveStatusText);
         baseDateButton = findViewById(R.id.baseDateButton);
         reminderTimeButton = findViewById(R.id.reminderTimeButton);
-        smallWeekAlarmTimeButton = findViewById(R.id.smallWeekAlarmTimeButton);
         keepAliveIntervalButton = findViewById(R.id.keepAliveIntervalButton);
         keepAliveMonitorButton = findViewById(R.id.keepAliveMonitorButton);
+        alarmSettingsButton = findViewById(R.id.alarmSettingsButton);
         bigRadio = findViewById(R.id.bigRadio);
         littleRadio = findViewById(R.id.littleRadio);
         reminderSwitch = findViewById(R.id.reminderSwitch);
-        smallWeekAlarmSwitch = findViewById(R.id.smallWeekAlarmSwitch);
+        foregroundKeepAliveSwitch = findViewById(R.id.foregroundKeepAliveSwitch);
     }
 
     private void setupEvents() {
@@ -89,7 +102,9 @@ public class MainActivity extends Activity {
 
             refresh();
             scheduleIfNeeded();
-            ReminderManager.scheduleSmallWeekAlarmIfNeeded(this);
+            if (CustomAlarmPrefs.isEnabled(this)) {
+                CustomAlarmScheduler.scheduleDailyAlarm(this);
+            }
         });
 
         reminderSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -108,26 +123,24 @@ public class MainActivity extends Activity {
             refresh();
         });
 
-        smallWeekAlarmTimeButton.setOnClickListener(v -> showSmallWeekAlarmTimePicker());
-
-        smallWeekAlarmSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+        keepAliveIntervalButton.setOnClickListener(v -> showKeepAliveIntervalDialog());
+        keepAliveMonitorButton.setOnClickListener(v -> toggleKeepAliveMonitor());
+        foregroundKeepAliveSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (refreshing) {
                 return;
             }
 
-            PreferencesStore.setSmallWeekAlarmEnabled(this, isChecked);
+            PreferencesStore.setForegroundKeepAliveEnabled(this, isChecked);
             if (isChecked) {
-                ReminderManager.scheduleSmallWeekAlarmIfNeeded(this);
-                Toast.makeText(this, "已开启小周自动闹钟", Toast.LENGTH_SHORT).show();
+                ForegroundKeepAliveService.start(this);
+                Toast.makeText(this, "已开启前台保活模式", Toast.LENGTH_SHORT).show();
             } else {
-                ReminderManager.cancelSmallWeekAlarm(this);
-                Toast.makeText(this, "已关闭小周自动闹钟", Toast.LENGTH_SHORT).show();
+                ForegroundKeepAliveService.stop(this);
+                Toast.makeText(this, "已关闭前台保活模式", Toast.LENGTH_SHORT).show();
             }
             refresh();
         });
-
-        keepAliveIntervalButton.setOnClickListener(v -> showKeepAliveIntervalDialog());
-        keepAliveMonitorButton.setOnClickListener(v -> toggleKeepAliveMonitor());
+        alarmSettingsButton.setOnClickListener(v -> startActivity(new Intent(this, AlarmSettingsActivity.class)));
 
         Button batteryButton = findViewById(R.id.batterySettingButton);
         batteryButton.setOnClickListener(v -> requestIgnoreBatteryOptimizations());
@@ -142,8 +155,9 @@ public class MainActivity extends Activity {
         WeekKind currentKind = WeekMath.calculate(baseMonday, baseKind, today);
         WeekKind nextKind = WeekMath.calculate(baseMonday, baseKind, today.plusWeeks(1));
         boolean enabled = PreferencesStore.isReminderEnabled(this);
-        boolean smallWeekAlarmEnabled = PreferencesStore.isSmallWeekAlarmEnabled(this);
         boolean keepAliveMonitorEnabled = PreferencesStore.isKeepAliveMonitorEnabled(this);
+        boolean customAlarmEnabled = CustomAlarmPrefs.isEnabled(this);
+        boolean foregroundKeepAliveEnabled = PreferencesStore.isForegroundKeepAliveEnabled(this);
 
         todayText.setText("今天：" + today.format(dateFormatter));
         currentWeekText.setText("本周：" + currentKind.getLabel());
@@ -151,8 +165,7 @@ public class MainActivity extends Activity {
         baseDateButton.setText(baseMonday.format(dateFormatter));
         reminderTimeButton.setText(ReminderManager.reminderTimeText(this));
         reminderSwitch.setChecked(enabled);
-        smallWeekAlarmTimeButton.setText(ReminderManager.smallWeekAlarmTimeText(this));
-        smallWeekAlarmSwitch.setChecked(smallWeekAlarmEnabled);
+        foregroundKeepAliveSwitch.setChecked(foregroundKeepAliveEnabled);
         keepAliveMonitorButton.setText(keepAliveMonitorEnabled
                 ? "关闭保活检测"
                 : "开启保活检测");
@@ -167,12 +180,15 @@ public class MainActivity extends Activity {
         reminderStatusText.setText(enabled
                 ? "周五提醒：已开启，" + ReminderManager.reminderTimeText(this)
                 : "周五提醒：未开启");
-        smallWeekAlarmStatusText.setText(smallWeekAlarmEnabled
-                ? "小周自动闹钟：已开启，" + ReminderManager.smallWeekAlarmTimeText(this)
-                : "小周自动闹钟：未开启");
+        customAlarmStatusText.setText(customAlarmEnabled
+                ? "自定义闹钟：已开启，下次 " + CustomAlarmScheduler.nextDailyAlarmText(this)
+                : "自定义闹钟：未开启");
         keepAliveMonitorStatusText.setText(keepAliveMonitorEnabled
                 ? "保活检测：已开启，每 " + PreferencesStore.getKeepAliveIntervalMinutes(this) + " 分钟发送一条通知"
                 : "保活检测：未开启");
+        foregroundKeepAliveStatusText.setText(foregroundKeepAliveEnabled
+                ? "前台保活：已开启，通知栏会常驻“闹钟守护中”"
+                : "前台保活：未开启");
 
         refreshing = false;
     }
@@ -185,7 +201,9 @@ public class MainActivity extends Activity {
                     PreferencesStore.setBaseDate(this, LocalDate.of(year, month + 1, dayOfMonth));
                     refresh();
                     scheduleIfNeeded();
-                    ReminderManager.scheduleSmallWeekAlarmIfNeeded(this);
+                    if (CustomAlarmPrefs.isEnabled(this)) {
+                        CustomAlarmScheduler.scheduleDailyAlarm(this);
+                    }
                 },
                 baseMonday.getYear(),
                 baseMonday.getMonthValue() - 1,
@@ -208,22 +226,6 @@ public class MainActivity extends Activity {
                 true
         );
         dialog.setTitle("选择周五提醒时间");
-        dialog.show();
-    }
-
-    private void showSmallWeekAlarmTimePicker() {
-        TimePickerDialog dialog = new TimePickerDialog(
-                this,
-                (view, hourOfDay, minute) -> {
-                    PreferencesStore.setSmallWeekAlarmTime(this, hourOfDay, minute);
-                    refresh();
-                    ReminderManager.scheduleSmallWeekAlarmIfNeeded(this);
-                },
-                PreferencesStore.getSmallWeekAlarmHour(this),
-                PreferencesStore.getSmallWeekAlarmMinute(this),
-                true
-        );
-        dialog.setTitle("选择小周闹钟时间");
         dialog.show();
     }
 

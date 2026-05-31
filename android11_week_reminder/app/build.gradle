@@ -1,17 +1,15 @@
-plugins {
-    id "com.android.application"
-}
+apply plugin: "com.android.application"
 
 android {
     namespace "com.biglittle.weeks"
     compileSdk 30
 
     defaultConfig {
-        applicationId "com.biglittle.weeks"
+        applicationId "com.biglittle.weeks.alarmtest"
         minSdk 30
         targetSdk 30
         versionCode 1
-        versionName "1.0"
+        versionName "1.1-dev-alarm"
     }
 
     compileOptions {
