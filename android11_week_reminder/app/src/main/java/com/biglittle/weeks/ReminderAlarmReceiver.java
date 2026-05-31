@@ -19,8 +19,7 @@ public class ReminderAlarmReceiver extends BroadcastReceiver {
         }
 
         if (smallWeekAlarm) {
-            ReminderManager.showSmallWeekAlarmNotification(context);
-            ReminderManager.scheduleSmallWeekAlarmIfNeeded(context);
+            ReminderManager.cancelSmallWeekAlarm(context);
             return;
         }
 

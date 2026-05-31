@@ -13,10 +13,13 @@ public final class PreferencesStore {
     private static final String KEY_REMINDER_HOUR = "reminder_hour";
     private static final String KEY_REMINDER_MINUTE = "reminder_minute";
     private static final String KEY_SMALL_WEEK_ALARM_ENABLED = "small_week_alarm_enabled";
+    private static final String KEY_SMALL_WEEK_ALARM_STRONG = "small_week_alarm_strong";
+    private static final String KEY_SMALL_WEEK_ALARM_SKIP_HOLIDAYS = "small_week_alarm_skip_holidays";
     private static final String KEY_SMALL_WEEK_ALARM_HOUR = "small_week_alarm_hour";
     private static final String KEY_SMALL_WEEK_ALARM_MINUTE = "small_week_alarm_minute";
     private static final String KEY_KEEP_ALIVE_MONITOR_ENABLED = "keep_alive_monitor_enabled";
     private static final String KEY_KEEP_ALIVE_INTERVAL_MINUTES = "keep_alive_interval_minutes";
+    private static final String KEY_FOREGROUND_KEEP_ALIVE_ENABLED = "foreground_keep_alive_enabled";
 
     private PreferencesStore() {
     }
@@ -79,6 +82,26 @@ public final class PreferencesStore {
                 .apply();
     }
 
+    public static boolean isSmallWeekAlarmStrong(Context context) {
+        return prefs(context).getBoolean(KEY_SMALL_WEEK_ALARM_STRONG, false);
+    }
+
+    public static void setSmallWeekAlarmStrong(Context context, boolean strong) {
+        prefs(context).edit()
+                .putBoolean(KEY_SMALL_WEEK_ALARM_STRONG, strong)
+                .apply();
+    }
+
+    public static boolean isSmallWeekAlarmSkipHolidays(Context context) {
+        return prefs(context).getBoolean(KEY_SMALL_WEEK_ALARM_SKIP_HOLIDAYS, false);
+    }
+
+    public static void setSmallWeekAlarmSkipHolidays(Context context, boolean skipHolidays) {
+        prefs(context).edit()
+                .putBoolean(KEY_SMALL_WEEK_ALARM_SKIP_HOLIDAYS, skipHolidays)
+                .apply();
+    }
+
     public static int getSmallWeekAlarmHour(Context context) {
         return prefs(context).getInt(KEY_SMALL_WEEK_ALARM_HOUR, 8);
     }
@@ -112,6 +135,16 @@ public final class PreferencesStore {
         int safeMinutes = Math.max(1, minutes);
         prefs(context).edit()
                 .putInt(KEY_KEEP_ALIVE_INTERVAL_MINUTES, safeMinutes)
+                .apply();
+    }
+
+    public static boolean isForegroundKeepAliveEnabled(Context context) {
+        return prefs(context).getBoolean(KEY_FOREGROUND_KEEP_ALIVE_ENABLED, false);
+    }
+
+    public static void setForegroundKeepAliveEnabled(Context context, boolean enabled) {
+        prefs(context).edit()
+                .putBoolean(KEY_FOREGROUND_KEEP_ALIVE_ENABLED, enabled)
                 .apply();
     }
 

@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="page_bg">#F6F8FB</color>
+    <color name="page_bg">#F3F6F2</color>
     <color name="card_bg">#FFFFFF</color>
-    <color name="card_border">#D8DEE8</color>
-    <color name="text_main">#18212F</color>
-    <color name="text_sub">#657386</color>
+    <color name="card_soft">#F9FBF7</color>
+    <color name="card_border">#D7E0D8</color>
+    <color name="text_main">#17211D</color>
+    <color name="text_sub">#61716A</color>
     <color name="text_inverse">#FFFFFF</color>
-    <color name="accent">#1967D2</color>
-    <color name="status_bg">#1967D2</color>
+    <color name="accent">#0D6F66</color>
+    <color name="accent_dark">#084D48</color>
+    <color name="accent_soft">#E2F3EF</color>
+    <color name="warning">#D88915</color>
+    <color name="warning_soft">#FFF3D6</color>
+    <color name="danger">#B7472A</color>
+    <color name="alarm_bg">#10181D</color>
+    <color name="alarm_panel">#18262B</color>
+    <color name="status_bg">#0D6F66</color>
 </resources>

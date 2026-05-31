@@ -15,8 +15,11 @@ public class BootReceiver extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)
                 || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             ReminderManager.scheduleNext(context);
-            ReminderManager.scheduleSmallWeekAlarmIfNeeded(context);
+            ReminderManager.cancelSmallWeekAlarm(context);
+            HolidayCalendarStore.refreshCurrentAndNextYearAsync(context);
             ReminderManager.scheduleKeepAliveMonitor(context);
+            CustomAlarmScheduler.scheduleDailyAlarm(context);
+            ForegroundKeepAliveService.startIfEnabled(context);
         }
     }
 }

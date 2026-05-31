@@ -2,7 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <application
         android:allowBackup="true"
@@ -21,8 +24,33 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".AlarmSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AlarmRingActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:lockTaskMode="if_whitelisted"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <service
+            android:name=".AlarmSoundService"
+            android:exported="false" />
+
+        <service
+            android:name=".ForegroundKeepAliveService"
+            android:exported="false" />
+
         <receiver
             android:name=".ReminderAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".CustomAlarmReceiver"
             android:exported="false" />
 
         <receiver

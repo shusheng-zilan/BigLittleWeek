@@ -13,6 +13,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Locale;
 
@@ -24,6 +25,8 @@ public final class ReminderManager {
     private static final int WEEK_NOTIFICATION_ID = 9101;
     private static final int SMALL_WEEK_NOTIFICATION_ID = 9103;
     private static final int KEEP_ALIVE_NOTIFICATION_ID = 9104;
+    private static final DateTimeFormatter DAY_FORMATTER = DateTimeFormatter.ofPattern("MM-dd", Locale.CHINA);
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm", Locale.CHINA);
     public static final String EXTRA_SMALL_WEEK_ALARM = "com.biglittle.weeks.EXTRA_SMALL_WEEK_ALARM";
     public static final String EXTRA_KEEP_ALIVE_MONITOR = "com.biglittle.weeks.EXTRA_KEEP_ALIVE_MONITOR";
 
@@ -80,11 +83,25 @@ public final class ReminderManager {
             return;
         }
 
-        alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                nextSmallWeekAlarmMillis(context),
-                smallWeekAlarmIntent(context)
-        );
+        long triggerAtMillis = nextSmallWeekAlarmMillis(context);
+        PendingIntent operation = smallWeekAlarmIntent(context);
+        if (PreferencesStore.isSmallWeekAlarmStrong(context)) {
+            Intent showIntent = new Intent(context, MainActivity.class);
+            PendingIntent showPendingIntent = PendingIntent.getActivity(
+                    context,
+                    1,
+                    showIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+            AlarmManager.AlarmClockInfo info = new AlarmManager.AlarmClockInfo(triggerAtMillis, showPendingIntent);
+            alarmManager.setAlarmClock(info, operation);
+        } else {
+            alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    operation
+            );
+        }
     }
 
     public static void cancelSmallWeekAlarm(Context context) {
@@ -173,7 +190,7 @@ public final class ReminderManager {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        String text = "当前处于小周，这是你设置的小周自动闹钟。";
+        String text = "今天是小周周六，需要上班，这是你设置的小周自动闹钟。";
         Notification notification = new Notification.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_calendar)
                 .setColor(Color.rgb(25, 103, 210))
@@ -235,11 +252,21 @@ public final class ReminderManager {
         );
     }
 
+    public static String smallWeekAlarmModeText(Context context) {
+        return PreferencesStore.isSmallWeekAlarmStrong(context)
+                ? "强响铃答题"
+                : "通知提醒";
+    }
+
+    public static String nextSmallWeekAlarmText(Context context) {
+        return formatTriggerTime(nextSmallWeekAlarmMillis(context));
+    }
+
     private static String notificationText(WeekKind kind) {
         if (kind == WeekKind.BIG) {
-            return "本周是大周，明天可能要上班，记得提前安排。";
+            return "本周是大周，明天周六可以休息，记得好好放松。";
         }
-        return "本周是小周，明天可以休息，记得好好放松。";
+        return "本周是小周，明天周六要上班，记得提前安排。";
     }
 
     private static long nextFridayMillis(Context context) {
@@ -262,8 +289,12 @@ public final class ReminderManager {
         int hour = PreferencesStore.getSmallWeekAlarmHour(context);
         int minute = PreferencesStore.getSmallWeekAlarmMinute(context);
 
-        for (int i = 0; i < 28; i++) {
+        for (int i = 0; i < 56; i++) {
             LocalDate date = today.plusDays(i);
+            if (date.getDayOfWeek() != DayOfWeek.SATURDAY) {
+                continue;
+            }
+
             WeekKind kind = WeekMath.calculate(
                     PreferencesStore.getBaseMonday(context),
                     PreferencesStore.getBaseKind(context),
@@ -275,11 +306,30 @@ public final class ReminderManager {
             }
         }
 
-        return today.plusWeeks(2)
+        return today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY))
+                .plusWeeks(2)
                 .atTime(hour, minute)
                 .atZone(ZoneId.systemDefault())
                 .toInstant()
                 .toEpochMilli();
+    }
+
+    private static String formatTriggerTime(long triggerAtMillis) {
+        LocalDateTime trigger = LocalDateTime.ofInstant(
+                java.time.Instant.ofEpochMilli(triggerAtMillis),
+                ZoneId.systemDefault()
+        );
+        LocalDate today = LocalDate.now();
+        LocalDate triggerDate = trigger.toLocalDate();
+        String dayText;
+        if (triggerDate.equals(today)) {
+            dayText = "今天";
+        } else if (triggerDate.equals(today.plusDays(1))) {
+            dayText = "明天";
+        } else {
+            dayText = trigger.format(DAY_FORMATTER);
+        }
+        return dayText + " " + trigger.format(TIME_FORMATTER);
     }
 
     private static PendingIntent reminderIntent(Context context) {

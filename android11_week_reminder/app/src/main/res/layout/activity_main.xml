@@ -14,9 +14,10 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-condensed"
             android:text="@string/app_name"
             android:textColor="@color/text_main"
-            android:textSize="28sp"
+            android:textSize="30sp"
             android:textStyle="bold" />
 
         <TextView
@@ -33,9 +34,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
             android:background="@drawable/bg_status_card"
+            android:fontFamily="sans-serif-condensed"
+            android:gravity="center"
             android:padding="22dp"
             android:textColor="@color/text_inverse"
-            android:textSize="32sp"
+            android:textSize="36sp"
             android:textStyle="bold" />
 
         <TextView
@@ -45,6 +48,22 @@
             android:layout_marginTop="12dp"
             android:textColor="@color/text_sub"
             android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/alarmSettingsButton"
+            style="@style/ButtonPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="22dp"
+            android:text="进入自定义闹钟" />
+
+        <TextView
+            android:id="@+id/customAlarmStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/text_sub"
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -57,10 +76,10 @@
 
         <Button
             android:id="@+id/baseDateButton"
+            style="@style/ButtonSecondary"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="8dp"
-            android:textAllCaps="false" />
+            android:layout_marginTop="8dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -106,55 +125,23 @@
 
         <Button
             android:id="@+id/reminderTimeButton"
+            style="@style/ButtonSecondary"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="8dp"
-            android:textAllCaps="false" />
+            android:layout_marginTop="8dp" />
 
         <Switch
             android:id="@+id/reminderSwitch"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
             android:text="开启每周五提醒"
             android:textColor="@color/text_main"
             android:textSize="16sp" />
 
         <TextView
             android:id="@+id/reminderStatusText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/text_sub"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="小周自动闹钟"
-            android:textColor="@color/text_main"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/smallWeekAlarmTimeButton"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="8dp"
-            android:textAllCaps="false" />
-
-        <Switch
-            android:id="@+id/smallWeekAlarmSwitch"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="12dp"
-            android:text="如果是小周，自动闹钟"
-            android:textColor="@color/text_main"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/smallWeekAlarmStatusText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
@@ -172,17 +159,17 @@
 
         <Button
             android:id="@+id/keepAliveIntervalButton"
+            style="@style/ButtonSecondary"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="8dp"
-            android:textAllCaps="false" />
+            android:layout_marginTop="8dp" />
 
         <Button
             android:id="@+id/keepAliveMonitorButton"
+            style="@style/ButtonSecondary"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="10dp"
-            android:textAllCaps="false" />
+            android:layout_marginTop="10dp" />
 
         <TextView
             android:id="@+id/keepAliveMonitorStatusText"
@@ -192,13 +179,31 @@
             android:textColor="@color/text_sub"
             android:textSize="14sp" />
 
+        <Switch
+            android:id="@+id/foregroundKeepAliveSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:text="前台保活模式"
+            android:textColor="@color/text_main"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/foregroundKeepAliveStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/text_sub"
+            android:textSize="14sp" />
+
         <Button
             android:id="@+id/batterySettingButton"
+            style="@style/ButtonWarning"
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginTop="18dp"
-            android:text="申请后台保活"
-            android:textAllCaps="false" />
+            android:text="申请后台保活" />
 
         <TextView
             android:layout_width="match_parent"
