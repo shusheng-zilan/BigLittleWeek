@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.properties
+!**/gradle/wrapper/gradle-wrapper.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+local.properties
+
+# Android generated files
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.ap_
+*.aab
+*.dex
+
+# Signing / secrets
+*.jks
+*.keystore
+*.properties.local
+google-services.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Internal planning notes
+android11_week_reminder/task_plan.md
+android11_week_reminder/findings.md
+android11_week_reminder/progress.md
